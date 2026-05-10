@@ -9,7 +9,10 @@ router.get('/fetch-product-details/:id', fetchProductDetails);
 router.get('/fetch-categories', fetchCategories);
 router.post(
   '/add-product',
-  upload.single('mainImg'),
+  upload.fields([
+    { name: 'mainImg', maxCount: 1 },
+    { name: 'carousel', maxCount: 10 }
+  ]),
   addNewProduct
 );
 

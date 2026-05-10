@@ -1,8 +1,9 @@
 import { Cart } from "../models/Schema.js";
 
 export const fetchCartItems = async (req, res) => {
+    const { userId } = req.query;
     try {
-        const items = await Cart.find();
+        const items = await Cart.find({ userId });
         res.json(items);
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -60,7 +61,6 @@ export const decreaseCartQuantity = async (req, res) => {
 
 export const removeItemFromCart = async (req, res) => {
     const { id } = req.body;
-    delete req.body.id;
 
     try {
         const item = await Cart.findById(id);

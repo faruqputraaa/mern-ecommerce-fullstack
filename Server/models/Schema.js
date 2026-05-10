@@ -16,7 +16,7 @@ const productSchema = new mongoose.Schema({
     title : {type: String},
     description : {type: String},
     mainImg: {type: String},
-    carouser: {type: Array},
+    carousel: {type: Array},
     sizes: {type: Array},
     category: {type: String},
     gender: {type: String},

@@ -10,15 +10,25 @@ export const fetchProducts = async (req, res) => {
 };
 
 export const fetchProductDetails = async (req, res) => {
-    const { id } = req.params.id;
+
+    const { id } = req.params;
+
     try {
+
         const product = await Product.findById(id);
+
         if (!product) {
-            return res.status(404).json({ message: "Product not found" });
+            return res.status(404).json({
+                message: "Product not found"
+            });
         }
         res.json(product);
+
     } catch (err) {
-        res.status(500).json({ message: 'error occured' });
+        console.log(err);
+        res.status(500).json({
+            message: 'error occured'
+        });
     }
 };
 
@@ -46,15 +56,23 @@ export const addNewProduct = async (req, res) => {
             sizes,
             price,
             discount,
-            category
+            category,
+            gender,
         } = req.body;
 
-        // Image URL
-        const mainImg = req.file
-            ? `http://localhost:6001/uploads/${req.file.filename}`
+        // Main image
+        const mainImg = req.files?.mainImg?.[0]
+            ? `http://localhost:6001/uploads/${req.files.mainImg[0].filename}`
             : '';
 
-        // Create product
+        // Carousel images
+        const carousel = req.files?.carousel
+            ? req.files.carousel.map(
+                (file) =>
+            `http://localhost:6001/uploads/${file.filename}`
+            )
+            : [];
+
         const newProduct = new Product({
             title,
             description,
@@ -62,7 +80,9 @@ export const addNewProduct = async (req, res) => {
             sizes,
             price,
             discount,
-            category
+            category,
+            gender,
+            carousel
         });
 
         const savedProduct = await newProduct.save();
