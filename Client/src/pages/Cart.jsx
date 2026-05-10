@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import API from '../api/api';
 
 function Cart() {
@@ -149,12 +150,15 @@ function Cart() {
         ))}
       </div>
 
-      {/* Total */}
-      <div className="mt-8 bg-white border-4 border-black rounded-2xl p-6 flex justify-between items-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-        <h2 className="text-2xl font-black uppercase tracking-tighter">Total</h2>
-        <h2 className="text-3xl font-black text-blue-600">
-          Rp {totalPrice.toLocaleString()}
-        </h2>
+      {/* Total + Checkout */}
+      <div className="mt-8 bg-white border-4 border-black rounded-2xl p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] space-y-4">
+        <div className="flex justify-between items-center">
+          <h2 className="text-2xl font-black uppercase tracking-tighter">Total</h2>
+          <h2 className="text-3xl font-black text-blue-600">Rp {totalPrice.toLocaleString()}</h2>
+        </div>
+        <Link to="/checkout" className="block w-full bg-blue-600 text-white py-4 border-4 border-black rounded-xl text-sm font-black uppercase tracking-widest text-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 active:scale-95 transition-all">
+          Proceed to Checkout
+        </Link>
       </div>
     </div>
   );
