@@ -29,16 +29,16 @@ const ProductCard = ({ product }) => {
 
     try {
 
-      await API.post('/cart/add-to-cart', {
-        userId,
-        title,
-        description,
-        mainImg,
-        size: 'M',
-        quantity: 1,
-        price,
-        discount,
-      });
+    await API.post('/cart/add-to-cart', {
+      userId,
+      title,
+      description,
+      mainImg,
+      size: product.sizes[0],
+      quantity: 1,
+      price,
+      discount
+    });
 
       alert('Added to cart!');
 
