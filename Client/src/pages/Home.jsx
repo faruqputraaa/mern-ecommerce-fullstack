@@ -144,47 +144,49 @@ function Home() {
       )}
 
       {/* FEATURED PRODUCTS */}
-      <section className="w-full py-12 bg-gray-100">
-        <div className="max-w-7xl mx-auto px-6">
-          <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter mb-8 text-center">
-            Featured Products
-          </h2>
+     <section className="w-full py-12 bg-gray-100">
+      <div className="max-w-7xl mx-auto px-6">
+        <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tighter mb-8 text-center">
+          Featured Products
+        </h2>
 
-          {loading ? (
-            <p className="text-center text-lg font-bold">Loading...</p>
-          ) : featuredProducts.length === 0 ? (
-            <p className="text-center text-gray-500 font-medium">No products available yet.</p>
-          ) : (
-            <div className="flex justify-center">
-              <div className="inline-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {featuredProducts.map((product) => (
-                  <ProductCard key={product._id} product={product} />
-                ))}
-              </div>
+        {loading ? (
+          <p className="text-center text-lg font-bold">Loading...</p>
+        ) : featuredProducts.length === 0 ? (
+          <p className="text-center text-gray-500 font-medium">
+            No products available yet.
+          </p>
+        ) : (
+          <div className="flex justify-center">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12">
+              {featuredProducts.slice(0, 3).map((product) => (
+                <ProductCard key={product._id} product={product} />
+              ))}
             </div>
-          )}
-
-          <div className="flex justify-center mt-10">
-            <Link
-              to="/products"
-              className="
-                px-8 py-4
-                bg-blue-600 text-white
-                border-4 border-black
-                rounded-xl
-                text-sm font-black uppercase tracking-widest
-                shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]
-                hover:shadow-none
-                hover:translate-x-1
-                hover:translate-y-1
-                transition-all duration-200
-              "
-            >
-              View All Products
-            </Link>
           </div>
+        )}
+
+        <div className="flex justify-center mt-10">
+          <Link
+            to="/products"
+            className="
+              px-8 py-4
+              bg-blue-600 text-white
+              border-4 border-black
+              rounded-xl
+              text-sm font-black uppercase tracking-widest
+              shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]
+              hover:shadow-none
+              hover:translate-x-1
+              hover:translate-y-1
+              transition-all duration-200
+            "
+          >
+            View All Products
+          </Link>
         </div>
-      </section>
+      </div>
+    </section>
 
       {/* WHY CHOOSE US */}
       <section className="w-full bg-white border-t-4 border-black py-12">
@@ -193,9 +195,9 @@ function Home() {
             Why Choose EZStore
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-20  ">
             <div className="bg-white border-3 border-black rounded-2xl p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-              <div className="text-4xl mb-4">⚡</div>
+              <img src="public/bolt-1.png" alt="Fast Delivery" className="h-20 mb-4" />
               <h3 className="text-xl font-black uppercase mb-2">Fast Delivery</h3>
               <p className="text-gray-600 font-medium text-sm">
                 Get your orders delivered quickly and efficiently right to your doorstep.
@@ -203,7 +205,7 @@ function Home() {
             </div>
 
             <div className="bg-white border-3 border-black rounded-2xl p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-              <div className="text-4xl mb-4">🔒</div>
+              <img src="public/lock-1.png" alt="Secure Payment" className="h-20 mb-4" />
               <h3 className="text-xl font-black uppercase mb-2">Secure Payment</h3>
               <p className="text-gray-600 font-medium text-sm">
                 Your transactions are protected with industry-standard security measures.
@@ -211,7 +213,7 @@ function Home() {
             </div>
 
             <div className="bg-white border-3 border-black rounded-2xl p-6 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]">
-              <div className="text-4xl mb-4">💎</div>
+              <img src="public/diamond-1.png" alt="Premium Quality" className="h-20 mb-4" />
               <h3 className="text-xl font-black uppercase mb-2">Premium Quality</h3>
               <p className="text-gray-600 font-medium text-sm">
                 We curate only the finest products from trusted brands and sellers.
@@ -230,24 +232,6 @@ function Home() {
           <p className="text-gray-300 font-medium text-lg mb-8 max-w-lg mx-auto">
             Join thousands of happy customers. Create your account today and get exclusive deals.
           </p>
-          <Link
-            to="/products"
-            className="
-              inline-block
-              px-10 py-5
-              bg-blue-600 text-white
-              border-4 border-white
-              rounded-xl
-              text-sm font-black uppercase tracking-widest
-              shadow-[6px_6px_0px_0px_rgba(59,130,246,1)]
-              hover:shadow-none
-              hover:translate-x-1
-              hover:translate-y-1
-              transition-all duration-200
-            "
-          >
-            Explore Products
-          </Link>
         </div>
       </section>
 

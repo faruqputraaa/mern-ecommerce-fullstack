@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import API from '../api/api';
+import {saveUserSession} from '../utils/session';
 
 function Register() {
   const [formData, setFormData] = useState({
@@ -17,27 +18,42 @@ function Register() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError('');
 
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
+  if (formData.password !== formData.confirmPassword) {
+    setError('Passwords do not match.');
+    return;
+  }
 
-    setLoading(true);
+  setLoading(true);
 
-    try {
-      const { confirmPassword, ...payload } = formData;
-      await API.post('/auth/register', { ...payload, usertype: 'user' });
-      navigate('/login');
-    } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  try {
+    const { confirmPassword, ...payload } = formData;
+
+    const response = await API.post(
+      '/auth/register',
+      {
+        ...payload,
+        usertype: 'user'
+      }
+    );
+
+    saveUserSession(response.data);
+
+    navigate('/');
+    window.location.reload();
+
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+      'Registration failed. Please try again.'
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="flex items-center justify-center py-16">
@@ -96,7 +112,7 @@ function Register() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-4 border-4 border-black rounded-xl text-sm font-black uppercase tracking-widest transition-all duration-200 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-blue-600 text-white py-4 border-4 border-black rounded-xl text-sm font-black uppercase tracking-widest transition-all duration-200 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 active:scale-95 disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Creating Account...' : 'Register'}
           </button>

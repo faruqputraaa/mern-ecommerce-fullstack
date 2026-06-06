@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom';
 import API from '../api/api';
 
 const ProductCard = ({ product }) => {
-
   const navigate = useNavigate();
 
   const {
@@ -14,11 +13,9 @@ const ProductCard = ({ product }) => {
     mainImg
   } = product;
 
-  const discountedPrice =
-    price - (price * discount) / 100;
+  const discountedPrice = price - (price * discount) / 100;
 
   const handleAddToCart = async () => {
-
     const token = localStorage.getItem('token');
     const userId = localStorage.getItem('userId');
 
@@ -28,24 +25,19 @@ const ProductCard = ({ product }) => {
     }
 
     try {
-
-    await API.post('/cart/add-to-cart', {
-      userId,
-      title,
-      description,
-      mainImg,
-      size: product.sizes[0],
-      quantity: 1,
-      price,
-      discount
-    });
-
+      await API.post('/cart/add-to-cart', {
+        userId,
+        title,
+        description,
+        mainImg,
+        size: product.sizes[0],
+        quantity: 1,
+        price,
+        discount
+      });
       alert('Added to cart!');
-
     } catch (err) {
-
       alert('Failed to add to cart');
-
       console.log(err);
     }
   };
@@ -55,7 +47,6 @@ const ProductCard = ({ product }) => {
   };
 
   return (
-
     <div className="
       group
       bg-white 
@@ -69,9 +60,8 @@ const ProductCard = ({ product }) => {
       hover:shadow-none
       hover:translate-x-1
       hover:translate-y-1
+      flex flex-col h-full 
     ">
-
-      {/* CLICK IMAGE */}
       <div
         onClick={handleNavigate}
         className="
@@ -81,23 +71,23 @@ const ProductCard = ({ product }) => {
           rounded-xl 
           overflow-hidden 
           h-64 
+          flex-shrink-0 
           flex items-center justify-center
           cursor-pointer
         "
       >
-
         {discount > 0 && (
           <div className="
-            absolute top-3 left-3
+            absolute top-3 right-3
             bg-red-500 text-white
             text-xs font-black
             px-3 py-1.5
             border-2 border-black
             rounded-lg
             shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]
-            hover:scale-150
             transition-transform duration-300
-            hover:left-5
+            group-hover:scale-110
+            z-10
           ">
             {discount}% OFF
           </div>
@@ -114,84 +104,51 @@ const ProductCard = ({ product }) => {
             transition-transform duration-300
           "
         />
-
       </div>
 
-      <div className="mt-6 space-y-3">
-
+      <div className="mt-6 flex flex-col flex-grow">
         <div className="flex justify-between items-start">
-
-          <h2 className="
-            text-2xl
-            font-black
-            leading-tight
-            uppercase
-            tracking-tighter
-          ">
+          <h2 className="text-2xl font-black uppercase tracking-tighter leading-tight">
             {title}
           </h2>
-
         </div>
 
-        <p className="
-          text-gray-600
-          font-medium
-          line-clamp-2
-          text-sm
-          leading-relaxed
-        ">
-          {description}
-        </p>
-
-        <div className="pt-2">
-
-          <p className="
-            text-gray-400
-            line-through
-            text-sm
-            font-bold
-          ">
-            Rp {price.toLocaleString()}
+        <div className="flex-grow">
+          <p className="text-gray-600 font-medium line-clamp-2 text-sm leading-relaxed mt-3">
+            {description}
           </p>
+        </div>
 
-          <h3 className="
-            text-3xl
-            font-black
-            text-black
-          ">
+        <div className="mt-6 pt-2">
+          {discount > 0 && (
+            <p className="text-gray-400 line-through text-sm font-bold">
+              Rp {price.toLocaleString()}
+            </p>
+          )}
+
+          <h3 className="text-3xl font-black text-black">
             Rp {discountedPrice.toLocaleString()}
           </h3>
 
+          <button
+            onClick={handleAddToCart}
+            className="
+              inline-flex items-center justify-center
+              mt-4 w-full bg-blue-600 text-white 
+              py-4 px-6 border-4 border-black rounded-xl 
+              text-sm font-black uppercase tracking-widest
+              transition-all duration-200
+              shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]
+              hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5
+              active:scale-95 cursor-pointer
+            "
+          >
+            Add To Cart
+          </button>
         </div>
-
-        <button
-          onClick={handleAddToCart}
-          className="
-            inline-flex items-center justify-center
-            mt-4
-            w-full 
-            bg-blue-600 
-            text-white 
-            py-4 px-6
-            border-4 border-black 
-            rounded-xl 
-            text-sm font-black uppercase tracking-widest
-            transition-all duration-200
-            shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]
-            hover:shadow-none
-            hover:translate-x-0.5
-            hover:translate-y-0.5
-            active:scale-95
-            cursor-pointer
-          "
-        >
-          Add To Cart
-        </button>
-
       </div>
-
     </div>
   );
 };
 
-export default ProductCard; 
+export default ProductCard;

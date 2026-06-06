@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import API from '../api/api';
+import {saveUserSession} from '../utils/session';
 
 function Login() {
   const [formData, setFormData] = useState({
@@ -22,10 +23,7 @@ function Login() {
 
     try {
       const res = await API.post('/auth/login', formData);
-      localStorage.setItem('token', res.data.token);
-      localStorage.setItem('username', res.data.username);
-      localStorage.setItem('userId', res.data._id);
-      localStorage.setItem('usertype', res.data.usertype);
+      saveUserSession(res.data);
       navigate('/');
       window.location.reload();
     } catch (err) {
