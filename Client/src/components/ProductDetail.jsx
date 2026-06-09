@@ -33,34 +33,23 @@ const ProductDetail = () => {
     }, [id]);
 
     const handleAddToCart = async () => {
-
         const token = localStorage.getItem('token');
-        const userId = localStorage.getItem('userId');
 
-        if (!token || !userId) {
+        if (!token) {
             alert('Please login first!');
             return;
         }
 
         try {
-
-            await API.post('/cart/add-to-cart', {
-                userId,
-                title: product.title,
-                description: product.description,
-                mainImg: product.mainImg,
+            await API.post('/cart/add-cart', {
+                productId: product._id,
                 size: selectedSize,
-                quantity: 1,
-                price: product.price,
-                discount: product.discount,
+                quantity: 1
             });
 
             alert('Added to cart!');
-
         } catch (err) {
-
-            console.log(err);
-
+            console.log(err.response?.data);
             alert('Failed to add to cart');
         }
     };
@@ -224,30 +213,32 @@ const ProductDetail = () => {
                         </h3>
 
                         <div className="flex gap-4 flex-wrap">
-
-                            {product.sizes?.map((size, index) => (
-
-                                <button
-                                    key={index}
-                                    onClick={() => setSelectedSize(size)}
-                                    className={`
-                                        w-16 h-16
-                                        border-4
-                                        rounded-xl
-                                        font-black
-                                        text-lg
-                                        transition-all
-                                        cursor-pointer
-                                        ${selectedSize === size
-                                            ? 'bg-black text-white border-black'
-                                            : 'bg-white border-black'}
-                                    `}
-                                >
-                                    {size}
-                                </button>
-
-                            ))}
-
+                        {product.sizes?.map((size, index) => (
+                            <button
+                            key={index}
+                            onClick={() => setSelectedSize(size)}
+                            className={`
+                                px-5
+                                py-3
+                                min-h-14
+                                border-4
+                                rounded-xl
+                                font-black
+                                text-sm
+                                uppercase
+                                whitespace-nowrap
+                                transition-all
+                                cursor-pointer
+                                ${
+                                selectedSize === size
+                                    ? 'bg-black text-white border-black'
+                                    : 'bg-white border-black'
+                                }
+                            `}
+                            >
+                            {size}
+                            </button>
+                        ))}
                         </div>
 
                     </div>

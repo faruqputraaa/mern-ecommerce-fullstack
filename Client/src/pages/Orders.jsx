@@ -14,18 +14,31 @@ const STATUS_COLORS = {
 
 const Orders = () => {
   const navigate = useNavigate();
-  const userId = localStorage.getItem('userId');
+  const token = localStorage.getItem('token');
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!userId) return navigate('/login');
-    API.get(`/orders/fetch-user-orders/${userId}`)
-      .then(({ data }) => setOrders(data))
-      .catch(console.log)
-      .finally(() => setLoading(false));
-  }, []);
+  const token = localStorage.getItem('token');
+
+  if (!token) {
+    navigate('/login');
+    return;
+  }
+
+  API.get('/orders/fetch-user-orders')
+    .then(({ data }) => setOrders(data))
+    .catch((err) => {
+      console.log(err);
+
+      if (err.response?.status === 401) {
+        localStorage.removeItem('token');
+        navigate('/login');
+      }
+    })
+    .finally(() => setLoading(false));
+}, [navigate]);
 
   const handleCancel = async (id) => {
     if (!confirm('Cancel this order?')) return;
@@ -39,8 +52,16 @@ const Orders = () => {
 
   if (loading) return <div className="flex justify-center items-center h-[80vh]"><h1 className="text-3xl font-bold">Loading...</h1></div>;
 
-  if (!userId) return <div className="flex flex-col items-center justify-center h-[80vh]"><h1 className="text-4xl font-black uppercase tracking-tighter">Please Login First</h1></div>;
 
+if (!token) {
+  return (
+    <div className="flex flex-col items-center justify-center h-[80vh]">
+      <h1 className="text-4xl font-black uppercase tracking-tighter">
+        Please Login First
+      </h1>
+    </div>
+  );
+}
   if (!orders.length) {
     return (
       <div className="flex flex-col items-center justify-center h-[80vh] text-center">

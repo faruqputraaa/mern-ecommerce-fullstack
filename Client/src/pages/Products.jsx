@@ -7,17 +7,25 @@ function Products() {
   const [loading, setLoading] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [sortBy, setSortBy] = useState('none');
+  const [banner, setBanner] = useState('');
 
-  const fetchProducts = async () => {
-    try {
-      const res = await API.get('/products/fetch-products');
-      setProducts(res.data);
-    } catch (err) {
-      console.log(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+const fetchProducts = async () => {
+  try {
+
+    const [productsRes, bannerRes] = await Promise.all([
+      API.get('/products/fetch-products'),
+      API.get('/admin/fetch-banner')
+    ]);
+
+    setProducts(productsRes.data);
+    setBanner(bannerRes.data);
+
+  } catch (err) {
+    console.log(err);
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     fetchProducts();
@@ -58,6 +66,23 @@ function Products() {
 
   return (
     <div className='flex flex-col gap-6 max-w-7xl mx-auto px-4'>
+    {banner && (
+      <div className="w-screen relative left-1/2 -translate-x-1/2 mb-8">
+        <img
+          src={banner}
+          alt="Banner"
+          className="
+            w-full
+            h-[300px]
+            md:h-[450px]
+            lg:h-[550px]
+            object-cover
+          object-[center_60%]
+            block
+          "
+        />
+      </div>
+    )}
       <h1 className='text-4xl font-black mb-4 text-center uppercase tracking-tighter'>
         Products
       </h1>

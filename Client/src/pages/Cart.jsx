@@ -7,10 +7,10 @@ function Cart() {
   const [loading, setLoading] = useState(true);
 
   const userId = localStorage.getItem('userId');
-
+  console.log("LOCALSTORAGE USER ID:", userId);
   const fetchCart = async () => {
     try {
-      const res = await API.get(`/cart/fetch-cart?userId=${userId}`);
+      const res = await API.get('/cart/fetch-cart');      
       setCart(res.data);
     } catch (error) {
       console.log(error);

@@ -25,21 +25,16 @@ const ProductCard = ({ product }) => {
     }
 
     try {
-      await API.post('/cart/add-to-cart', {
-        userId,
-        title,
-        description,
-        mainImg,
-        size: product.sizes[0],
-        quantity: 1,
-        price,
-        discount
+      await API.post('/cart/add-cart', {
+        productId: _id,
+        size: product.sizes?.[0],
+        quantity: 1
       });
-      alert('Added to cart!');
-    } catch (err) {
-      alert('Failed to add to cart');
-      console.log(err);
-    }
+        alert('Added to cart!');
+      } catch (err) {
+        alert('Failed to add to cart');
+        console.log(err);
+      }
   };
 
   const handleNavigate = () => {
