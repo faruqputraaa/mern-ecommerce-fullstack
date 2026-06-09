@@ -1,9 +1,9 @@
 import express from 'express';
 import cors from 'cors';
-import bodyParser from 'body-parser';
 import dotenv from 'dotenv';
 
 import connectDB from './config/db.js';
+import { verifyToken, verifyAdmin } from './middleware/auth.js';
 
 import userRoutes from './routes/userRoutes.js';
 import productRoutes from './routes/productRoutes.js';
@@ -23,7 +23,6 @@ const port = process.env.PORT || 6001;
 
 // Middleware
 app.use(express.json());
-
 app.use(cors());
 
 // Test Route
@@ -31,16 +30,20 @@ app.get('/', (req, res) => {
   res.send('MERN API Running...');
 });
 
-// Routes
-app.use('/api/users', userRoutes);
-app.use('/api/products', productRoutes);
-app.use('/api/orders', orderRoutes);
-app.use('/api/cart', cartRoutes);
-app.use('/api/admin', adminRoutes);
+// Public Routes (tanpa token)
 app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/admin', adminRoutes);
 
-//uploads folder for product images
-app.use('/uploads', express.static('uploads'));
+// Protected Routes (butuh token)
+app.use('/api/cart', verifyToken, cartRoutes);
+app.use('/api/orders', verifyToken, orderRoutes);
+
+// Admin Only Routes (butuh token + admin)
+app.use('/api/users', verifyToken, verifyAdmin, userRoutes);
+
+// Uploads folder for product images
+app.use('/uploads', express.static('uploads')); 
 
 // Start Server
 app.listen(port, () => {

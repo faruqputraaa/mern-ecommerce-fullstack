@@ -1,54 +1,82 @@
-import { Order } from "../models/Schema.js";
-export { Order, Cart } from "../models/Schema.js";
+import { Order, Cart, Product } from "../models/Schema.js";
 
 export const fetchOrders = async (req, res) => {
     try {
-        const orders = await Orders.find();
+        const orders = await Order.find();
         res.json(orders);
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
 };
 
-export const buyProduct = async (req, res) => {
-    const {
-        userId,
-        title,
-        email,
-        mobile,
-        address,
-        pincode,
-        description,
-        mainImg,
-        size,
-        quantity,
-        price,
-        discount,
-        paymentMethod,
-        orderDate 
-    } = req.body;
-
+export const fetchUserOrders = async (req, res) => {
     try {
-        const order = new Orders({
-            userId,
-            title,
-            email,
+        const userId = req.user.id;
+
+        const orders = await Order.find({ userId })
+            .sort({ _id: -1 });
+
+        res.json(orders);
+
+    } catch (err) {
+        res.status(500).json({
+            message: err.message
+        });
+    }
+};
+
+export const buyProduct = async (req, res) => {
+    try {
+        const userId = req.user.id;
+
+        const {
+            productId,
+            size,
+            quantity,
             mobile,
             address,
             pincode,
-            description,
-            mainImg,
+            paymentMethod,
+            orderDate
+        } = req.body;
+
+        const product = await Product.findById(productId);
+
+        if (!product) {
+            return res.status(404).json({
+                message: "Product not found"
+            });
+        }
+
+        const order = new Order({
+            userId,
+            mobile,
+            address,
+            pincode,
+
+            title: product.title,
+            description: product.description,
+            mainImg: product.mainImg,
             size,
             quantity,
-            price,
-            discount,
+
+            price: product.price,
+            discount: product.discount,
+
             paymentMethod,
-            orderDate,
+            orderDate
         });
+
         await order.save();
-        res.status(201).json({ message: "Order placed successfully" });
+
+        res.status(201).json({
+            message: "Order placed successfully"
+        });
+
     } catch (err) {
-        res.status(500).json({ message: 'error occured' });
+        res.status(500).json({
+            message: err.message
+        });
     }
 };
 
@@ -56,7 +84,10 @@ export const cancelOrder = async (req, res) => {
     const { id } = req.body;
 
     try {
-        const order = await Orders.findbyId(id);
+        const order = await Order.findOne({
+        _id: id,
+        userId: req.user.id
+    });
         if (!order) {
             return res.status(404).json({ message: "Order not found" });
         }
@@ -72,52 +103,69 @@ export const cancelOrder = async (req, res) => {
 export const updateOrderStatus = async (req, res) => {
     const { id, updateStatus } = req.body;
 
-    try {
-        const order = await Orders.findbyId(id);
-        if (!order) {
-            return res.status(404).json({ message: "Order not found" });
-        }
-        order.orderStatus = updateStatus;
-        await order.save();
+    const order = await Order.findById(id);
 
-        res.json({ message: "Order status updated" });
-    } catch (err) {
-        res.status(500).json({ message: 'error occured' });
+    if (!order) {
+        return res.status(404).json({
+            message: "Order not found"
+        });
     }
+
+    order.orderStatus = updateStatus;
+
+    await order.save();
+
+    res.json({
+        message: "Order status updated"
+    });
 };
 
 export const placeCartOrder = async (req, res) => {
-    const { userId, name, mobile, address, pincode, paymentMethod, orderDate } = req.body;
+    const userId = req.user.id;
+
+    const {
+        name,
+        mobile,
+        address,
+        pincode,
+        paymentMethod,
+        orderDate
+    } = req.body;
 
     try {
         const cartItems = await Cart.find({ userId });
-        
+
         await Promise.all(
-        cartItems.map(async (item) => {
-        const newOrder = new Orders({
-            userId,
-            name,
-            email: item.email,
-            mobile,
-            address,
-            pincode,
-            title: item.title,
-            description: item.description,
-            mainImg: item.mainImg,
-            size: item.size,
-            quantity: item.quantity,
-            price: item.price,
-            discount: item.discount,
-            paymentMethod,
-            orderDate
+            cartItems.map(async (item) => {
+                const newOrder = new Order({
+                    userId,
+                    name,
+                    mobile,
+                    address,
+                    pincode,
+                    title: item.title,
+                    description: item.description,
+                    mainImg: item.mainImg,
+                    size: item.size,
+                    quantity: item.quantity,
+                    price: item.price,
+                    discount: item.discount,
+                    paymentMethod,
+                    orderDate
+                });
+
+                await newOrder.save();
+                await Cart.deleteOne({ _id: item._id });
+            })
+        );
+
+        res.status(201).json({
+            message: "Order placed successfully"
         });
 
-        await newOrder.save();
-        await Cart.deleteOne({ _id: item._id });
-        })
-        );
-        res.status(201).json({ message: "Order placed successfully" });
     } catch (err) {
-        res.status(500).json({ message: 'error occured' });
+        res.status(500).json({
+            message: err.message
+        });
     }
 };

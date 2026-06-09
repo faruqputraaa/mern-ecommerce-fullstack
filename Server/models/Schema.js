@@ -8,8 +8,8 @@ const userSchema = new mongoose.Schema({
 });
 
 const adminSchema = new mongoose.Schema({
-    banner: {type: String, required: true},
-    categories: {type: Array, required: true}
+    banner: {type: String},
+    categories: {type: Array}
 });
 
 const productSchema = new mongoose.Schema({
